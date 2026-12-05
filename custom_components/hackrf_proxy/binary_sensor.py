@@ -6,7 +6,9 @@ from typing import override
 
 from hackrf_proxy_client import ProxyClient
 from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
+    # 2026.10 moved the class to .const, which 2026.5 (this integration's
+    # minimum) does not have; the package still re-exports it.
+    BinarySensorDeviceClass,  # pyright: ignore[reportPrivateImportUsage]
     BinarySensorEntity,
 )
 from homeassistant.core import HomeAssistant

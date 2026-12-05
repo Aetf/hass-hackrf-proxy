@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any, override
+from typing import TYPE_CHECKING, Any, override
 
 import aiohttp
-import voluptuous as vol
 from hackrf_proxy_client import PROTOCOL_VERSION
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_PORT
@@ -14,6 +13,16 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DEFAULT_PORT, DOMAIN
+
+if TYPE_CHECKING:
+    # Home Assistant 2026.9 replaced voluptuous with probatio and aliases
+    # `voluptuous` to it at runtime, so the schemas built here are probatio's.
+    # Imported by name for the type checker only, because earlier releases
+    # still within this integration's minimum have no probatio. Once the
+    # minimum reaches 2026.9 this becomes a plain `import probatio as vol`.
+    import probatio as vol
+else:
+    import voluptuous as vol
 
 STEP_USER_SCHEMA = vol.Schema(
     {
