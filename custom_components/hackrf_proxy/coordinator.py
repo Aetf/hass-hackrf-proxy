@@ -34,7 +34,7 @@ class ProxyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def __init__(self, hass: HomeAssistant, client: ProxyClient) -> None:
         """Initialize the coordinator."""
-        super().__init__(
+        super().__init__(  # pyright: ignore[reportUnknownMemberType] -- Home Assistant's Undefined sentinel is opaque to pyright
             hass,
             _LOGGER,
             name="hackrf-proxyd status",
