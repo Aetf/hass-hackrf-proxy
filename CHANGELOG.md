@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Aetf/hass-hackrf-proxy/compare/v0.2.0...v0.3.0) (2026-12-06)
+
+
+### Features
+
+* offer a radio_frequency receiver entity ([a998d9b](https://github.com/Aetf/hass-hackrf-proxy/commit/a998d9b656dde53fdeaaa0c472ef3ceae0392ae3))
+
 ## [0.2.0](https://github.com/Aetf/hass-hackrf-proxy/compare/v0.1.0...v0.2.0) (2026-08-20)
 
 
