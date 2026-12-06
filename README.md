@@ -4,9 +4,9 @@
 [![HACS](https://img.shields.io/badge/HACS-custom-41BDF5)](https://hacs.xyz/)
 
 A custom integration that presents a [hackrf-proxyd](https://github.com/Aetf/hackrf-proxy)
-daemon as a `radio_frequency` transmitter entity. It forwards raw OOK timings
-and nothing else, so any consumer for any appliance on any frequency the
-HackRF can reach will find it.
+daemon as `radio_frequency` transmitter and receiver entities. It forwards raw
+OOK timings each way and nothing else, so any consumer for any appliance on
+any frequency the HackRF can reach will find it.
 
     supported_frequency_ranges = [(1_000_000, 6_000_000_000)]
 
@@ -14,9 +14,10 @@ The whole tuning range on purpose. Narrowing it to the ISM bands, as a
 fixed-function transmitter would, hides this one from consumers that need
 anything else — and the point of a software radio is that it does not care.
 
-Requires Home Assistant **2026.5 or later** (the `radio_frequency` platform)
-and a running [hackrf-proxyd](https://github.com/Aetf/hackrf-proxy) daemon on
-the network. The daemon speaks to the same-major version of
+Requires Home Assistant **2026.5 or later** (the `radio_frequency` platform;
+the receiver entity needs **2026.11**) and a running
+[hackrf-proxyd](https://github.com/Aetf/hackrf-proxy) daemon on the network.
+The daemon speaks to the same-major version of
 [hackrf-proxy-client](https://pypi.org/project/hackrf-proxy-client/), which
 this integration pip-installs via its manifest.
 
@@ -96,38 +97,28 @@ own bookkeeping without touching the radio or the air.
 
 ## Receiving, and the roadmap
 
-Transmitting rides the standard: the entity is an ordinary `radio_frequency`
-transmitter, and any consumer integration finds it the ordinary way.
-**Receiving does not, yet, because Home Assistant has nothing to ride** — the
-`radio_frequency` platform is transmit-only so far, with a receiver platform
-sketched upstream ([architecture #1365]) but not built.
+Both directions ride the standard: the transmitter and the receiver are
+ordinary `radio_frequency` entities, and consumer integrations find them the
+ordinary way. The receiver hands every frame the daemon hears to its
+subscribers as raw timings with the frequency they were heard on.
 
-Until it exists, this integration bridges the gap itself: every frame the
-daemon hears is re-broadcast on the dispatcher signal
+Every frame also goes out on the dispatcher signal
 `hackrf_proxy_rx_frame_{entry_id}`, with the daemon's `rx_frame` payload
-verbatim. Two things about that bridge are deliberate:
-
-- **It is a private contract, and documented as one.** Consumers subscribe to
-  a signal by name instead of discovering a receiver entity; that is the
-  non-standard part, and it is confined to this one seam.
-  [hass-proflame](https://github.com/Aetf/hass-proflame) is the first
-  consumer.
-- **The payload is the shape the upstream sketch describes** — frequency, raw
-  timings, RSSI, timestamp — so when a real receiver platform lands, this
-  integration grows a receiver entity and consumers migrate with little
-  churn.
+verbatim. The receiver entity listens there; consumers that predate receiver
+entities subscribe to it directly, as releases of
+[hass-proflame](https://github.com/Aetf/hass-proflame) without receiver-entity
+support do. That direct use is legacy: the signal stops being a public
+contract once the minimum Home Assistant has receiver entities.
 
 Roadmap, in order:
 
-1. Replace the dispatcher bridge with a receiver entity the moment an
-   upstream receiver platform exists, and deprecate the signal.
+1. Raise the minimum Home Assistant to 2026.11, making the receiver
+   unconditional and the signal internal.
 2. Track daemon-side authentication when it lands (a wire-protocol major
    bump); the config flow already refuses protocol versions it does not
    speak.
-3. Aim the transmitter at Home Assistant core once the receiver story is
-   standard and the wire protocol has been stable across releases.
-
-[architecture #1365]: https://github.com/home-assistant/architecture/discussions/1365
+3. Aim the integration at Home Assistant core once the wire protocol has been
+   stable across releases.
 
 ## Trademarks
 

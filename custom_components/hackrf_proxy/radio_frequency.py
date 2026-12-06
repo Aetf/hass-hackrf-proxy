@@ -1,4 +1,4 @@
-"""Radio frequency transmitter platform for HackRF Proxy."""
+"""Radio frequency platform for HackRF Proxy: a transmitter and a receiver."""
 
 from __future__ import annotations
 
@@ -6,10 +6,12 @@ import logging
 from typing import override
 
 from hackrf_proxy_client import ProxyClient, ProxyError
+from homeassistant.components import radio_frequency
 from homeassistant.components.radio_frequency import RadioFrequencyTransmitterEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from rf_protocols import RadioFrequencyCommand
 
@@ -20,14 +22,22 @@ _LOGGER = logging.getLogger(__name__)
 
 PARALLEL_UPDATES = 0
 
+# legacy: Home Assistant releases before 2026.11 have no receiver entities.
+_HAS_RECEIVER_ENTITIES = hasattr(radio_frequency, "RadioFrequencyReceiverEntity")
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HackrfProxyConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the transmitter for a config entry."""
-    async_add_entities([HackrfProxyTransmitter(entry)])
+    """Set up the radio's entities for a config entry."""
+    entities: list[Entity] = [HackrfProxyTransmitter(entry)]
+    if _HAS_RECEIVER_ENTITIES:  # legacy: unconditional, imported at the top
+        from .radio_frequency_receiver import HackrfProxyReceiver  # noqa: PLC0415
+
+        entities.append(HackrfProxyReceiver(entry))
+    async_add_entities(entities)
 
 
 class HackrfProxyTransmitter(RadioFrequencyTransmitterEntity):
