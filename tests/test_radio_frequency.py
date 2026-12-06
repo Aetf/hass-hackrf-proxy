@@ -13,7 +13,7 @@ from homeassistant.components.radio_frequency import (
     async_subscribe_receiver,
 )
 from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from pytest_homeassistant.common import MockConfigEntry
@@ -107,7 +107,13 @@ async def test_frames_still_go_out_on_the_signal(
     """legacy: consumers that predate receiver entities subscribe to the signal."""
     entry = await set_up(hass)
     heard: list[dict[str, Any]] = []
-    async_dispatcher_connect(hass, SIGNAL_RX_FRAME.format(entry.entry_id), heard.append)
+
+    # A plain function would be run in the executor, after the assertion.
+    @callback
+    def on_frame(frame: dict[str, Any]) -> None:
+        heard.append(frame)
+
+    async_dispatcher_connect(hass, SIGNAL_RX_FRAME.format(entry.entry_id), on_frame)
 
     clients[0].on_rx_frame(FRAME)
 
