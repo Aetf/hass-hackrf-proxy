@@ -1,8 +1,9 @@
 """The HackRF Proxy integration.
 
 Presents a hackrf-proxyd daemon to Home Assistant as a radio frequency
-transmitter. It carries no appliance knowledge: consumers such as `proflame`
-build the timings, this forwards them to the radio.
+transmitter and receiver. It carries no appliance knowledge: consumers such as
+`proflame` build the timings and decode what is heard; this moves them to and
+from the radio.
 """
 
 from __future__ import annotations
@@ -35,10 +36,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HackrfProxyConfigEntry) 
     """Set up HackRF Proxy from a config entry."""
 
     def forward_rx_frame(frame: dict[str, Any]) -> None:
-        # Interim bridge until an upstream receiver platform exists: consumers
-        # subscribe to this signal to see what the radio hears. The payload is
-        # the daemon's `rx_frame` verbatim, which is deliberately the shape a
-        # future receiver entity would carry.
+        # The receiver entity hears the radio through this signal. legacy: it
+        # is also a contract with consumers that predate receiver entities
+        # (hass-proflame releases that cannot use them), which subscribe to
+        # it directly; the payload is the daemon's `rx_frame` verbatim.
         async_dispatcher_send(hass, SIGNAL_RX_FRAME.format(entry.entry_id), frame)
 
     client = ProxyClient(
