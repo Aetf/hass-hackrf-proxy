@@ -10,7 +10,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.hackrf_proxy.const import DOMAIN
 
@@ -30,9 +30,13 @@ async def test_a_reachable_daemon_creates_the_entry(hass: HomeAssistant) -> None
     )
     assert result["type"] is FlowResultType.FORM
 
-    with patch(
-        "custom_components.hackrf_proxy.config_flow._async_probe",
-        return_value=GOOD_STATUS,
+    # The new entry is set up on creation; setup has tests of its own.
+    with (
+        patch(
+            "custom_components.hackrf_proxy.config_flow._async_probe",
+            return_value=GOOD_STATUS,
+        ),
+        patch("custom_components.hackrf_proxy.async_setup_entry", return_value=True),
     ):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], USER_INPUT
